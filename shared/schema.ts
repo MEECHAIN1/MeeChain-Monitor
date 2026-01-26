@@ -1,4 +1,6 @@
 import { pgTable, text, serial, integer, boolean, timestamp, jsonb, bigint } from "drizzle-orm/pg-core";
+
+export * from "./models/auth";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
