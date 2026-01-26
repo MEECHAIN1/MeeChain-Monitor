@@ -8,16 +8,29 @@ import {
   Menu,
   X,
   Sun,
-  Moon
+  Moon,
+  LogOut,
+  User as UserIcon
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { useAuth } from "@/hooks/use-auth";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 
 export function Layout({ children }: { children: React.ReactNode }) {
   const [location] = useLocation();
   const [isScrolled, setIsScrolled] = useState(false);
   const [isDark, setIsDark] = useState(false);
+  const { user, isAuthenticated } = useAuth();
 
   useEffect(() => {
     const handleScroll = () => setIsScrolled(window.scrollY > 10);
@@ -104,6 +117,43 @@ export function Layout({ children }: { children: React.ReactNode }) {
               {isDark ? <Sun className="w-5 h-5 text-amber-400" /> : <Moon className="w-5 h-5 text-primary" />}
             </Button>
 
+            {isAuthenticated && user ? (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" className="relative h-10 w-10 rounded-full p-0 overflow-hidden border border-border">
+                    <Avatar className="h-10 w-10">
+                      <AvatarImage src={user.profileImageUrl || undefined} alt={user.firstName || "User"} />
+                      <AvatarFallback className="bg-primary/10 text-primary">
+                        {user.firstName?.[0]}{user.lastName?.[0]}
+                      </AvatarFallback>
+                    </Avatar>
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="w-56" align="end" forceMount>
+                  <DropdownMenuLabel className="font-normal">
+                    <div className="flex flex-col space-y-1">
+                      <p className="text-sm font-medium leading-none">{user.firstName} {user.lastName}</p>
+                      <p className="text-xs leading-none text-muted-foreground">
+                        {user.email}
+                      </p>
+                    </div>
+                  </DropdownMenuLabel>
+                  <DropdownMenuSeparator />
+                  <DropdownMenuItem onClick={() => window.location.href = "/api/logout"}>
+                    <LogOut className="mr-2 h-4 w-4" />
+                    <span>Log out</span>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ) : (
+              <Button 
+                onClick={() => window.location.href = "/api/login"}
+                className="hidden sm:flex bg-primary hover:bg-primary/90 text-primary-foreground shadow-md transition-all active:scale-95"
+              >
+                Login with Replit
+              </Button>
+            )}
+
             {/* Mobile Menu */}
             <Sheet>
               <SheetTrigger asChild>
@@ -129,8 +179,16 @@ export function Layout({ children }: { children: React.ReactNode }) {
                       </Link>
                     ))}
                   </div>
-                  <div className="px-1">
+                  <div className="px-1 space-y-4">
                     <SearchBar />
+                    {!isAuthenticated && (
+                      <Button 
+                        onClick={() => window.location.href = "/api/login"}
+                        className="w-full bg-primary"
+                      >
+                        Login with Replit
+                      </Button>
+                    )}
                   </div>
                 </div>
               </SheetContent>
