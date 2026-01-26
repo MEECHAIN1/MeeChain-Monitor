@@ -4,6 +4,7 @@ import { storage } from "./storage";
 import { api } from "@shared/routes";
 import { z } from "zod";
 import crypto from "crypto";
+import { setupAuth, registerAuthRoutes } from "./replit_integrations/auth";
 
 // === SIMULATION HELPERS ===
 
@@ -117,6 +118,10 @@ export async function registerRoutes(
   httpServer: Server,
   app: Express
 ): Promise<Server> {
+
+  // Setup Replit Auth
+  await setupAuth(app);
+  registerAuthRoutes(app);
 
   // Start the background simulation
   startSimulation();
