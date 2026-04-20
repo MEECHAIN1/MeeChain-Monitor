@@ -50,7 +50,7 @@ export function TransactionList() {
                   
                   <div className="flex flex-col items-end shrink-0">
                     <span className="text-sm font-bold text-foreground">
-                      {tx.amount} MEE
+                      {tx.amount} MCB
                     </span>
                     <span className="text-xs text-muted-foreground">
                       {formatDistanceToNow(new Date(tx.timestamp))} ago
