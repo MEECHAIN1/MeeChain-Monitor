@@ -18,7 +18,7 @@ module.exports = {
       url: "http://127.0.0.1:8545"
     },
     meechain: {
-      url: process.env.MEECHAINRPCURL || "https://rpc.meechain.live",
+      url: process.env.MEECHAINRPCURL || "https://rpc.meechain.run.place:5005",
       chainId: 13390,
       accounts: process.env.PRIVATE_KEY ? [process.env.PRIVATE_KEY] : []
     }

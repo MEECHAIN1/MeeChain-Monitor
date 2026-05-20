@@ -3,7 +3,7 @@ import dotenv from "dotenv";
 dotenv.config();
 
 async function main() {
-  const rpcUrl = process.env.MEECHAINRPCURL || "https://rpc.meechain.live";
+  const rpcUrl = process.env.MEECHAINRPCURL || "https://rpc.meechain.run.place:5005";
   console.log("Connecting to RPC:", rpcUrl);
 
   const provider = new ethers.providers.StaticJsonRpcProvider(
