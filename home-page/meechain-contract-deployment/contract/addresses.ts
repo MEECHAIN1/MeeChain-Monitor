@@ -7,17 +7,26 @@ import { Address } from "viem";
 export const CHAIN_ID = 13390 as const;
 
 // The address of the MeeChainToken (MCT) contract
-export const MCT_TOKEN_ADDRESS: Address = "0x5FbDB2315678afecb367f032d93F642f64180aa3";
+export const MEE_TOKEN_ADDRESS: Address = "0xDc64a140Aa3E981100a9becA4E685f962f0cF6C9";
 
 // The address of the MeeBotNFT contract
-export const MEEBOT_NFT_ADDRESS: Address = "0xe7f1725E7734CE288F8367e1Bb143E90bb3F0512";
+export const NFT_ADDRESS: Address = "0x5FC8d32690cc91D4c39d9d3abcBD16989F875707";
 
 // The address of the NeonovaPortal contract
-export const PORTAL_ADDRESS: Address = "0x9fE46736679d2D9a65F0992F2272dE9f3c7fa6e0";
+export const PORTAL_ADDRESS: Address = "0xa513E6E4b8f2a923D98304ec87F64353C4D5C853";
+
+// The address fo the DAO contact
+export const DAO_ADDRESS: Address = "0x0165878A594ca255338adfa4d48449f69242Eb8F";
+
+// The address of the staking contract
+export const STAKING_ADDRESS: Address = "0xa513E6E4b8f2a923D98304ec87F64353C4D5C853";
+
 
 // A collection of all contract addresses
 export const CONTRACT_ADDRESSES = {
-  mct: MCT_TOKEN_ADDRESS,
-  nft: MEEBOT_NFT_ADDRESS,
+  mct: MEE_TOKEN_ADDRESS,
+  nft: NFT_ADDRESS,
   portal: PORTAL_ADDRESS,
+  dao: DAO_ADDRESS,
+  staking: STAKING_ADDRESS,
 } as const;

@@ -1,36 +1,34 @@
 import { ethers } from "ethers";
+import dotenv from "dotenv";
+dotenv.config();
 
 async function main() {
-  const rpcUrl = process.env.MEECHAIN_RPC_URL || "https://rpc.meechain.live";
+  const rpcUrl = process.env.MEECHAINRPCURL || "https://rpc.meechain.live";
   const provider = new ethers.providers.JsonRpcProvider(rpcUrl);
 
   const contractAddress = process.env.TOKEN_ADDRESS;
-  if (!contractAddress || contractAddress === "0xYourTokenAddressHere") {
-    throw new Error("กรุณาตั้งค่า TOKEN_ADDRESS ใน environment variable ก่อนรัน script นี้");
-  }
+  if (!contractAddress) throw new Error("Missing TOKEN_ADDRESS in .env");
 
-  let wallet;
-  if (process.env.PRIVATEKEY) {
-    wallet = new ethers.Wallet(process.env.PRIVATEKEY, provider);
-    console.log("Using account:", wallet.address);
-  }
+  const wallet = process.env.PRIVATE_KEY
+    ? new ethers.Wallet(process.env.PRIVATE_KEY, provider)
+    : null;
 
   const signer = wallet || provider;
-  const abi = ["function totalSupply() view returns (uint256)", "function decimals() view returns (uint8)", "function symbol() view returns (string)"];
+  const abi = [
+    "function totalSupply() view returns (uint256)",
+    "function decimals() view returns (uint8)",
+    "function symbol() view returns (string)"
+  ];
   const token = new ethers.Contract(contractAddress, abi, signer);
 
   const [supply, decimals, symbol] = await Promise.all([
     token.totalSupply(),
     token.decimals().catch(() => 18),
-    token.symbol().catch(() => "TOKEN"),
+    token.symbol().catch(() => "TOKEN")
   ]);
 
-  const formatted = ethers.utils.formatUnits(supply, decimals);
-  console.log(`Total Supply: ${formatted} ${symbol}`);
+  console.log(`Total Supply: ${ethers.utils.formatUnits(supply, decimals)} ${symbol}`);
   console.log(`Raw value: ${supply.toString()}`);
 }
 
-main().catch((error) => {
-  console.error(error);
-  process.exitCode = 1;
-});
+main().catch(console.error);
