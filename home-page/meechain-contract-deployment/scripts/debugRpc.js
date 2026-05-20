@@ -6,7 +6,10 @@ async function main() {
   const rpcUrl = process.env.MEECHAINRPCURL || "https://rpc.meechain.live";
   console.log("Connecting to RPC:", rpcUrl);
 
-  const provider = new ethers.providers.JsonRpcProvider(rpcUrl);
+  const provider = new ethers.providers.JsonRpcProvider(
+    { url: rpcUrl, timeout: 30000 },
+    { chainId: 13390, name: "meechain" }
+  );
 
   try {
     const network = await provider.getNetwork();

@@ -10,7 +10,10 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 async function main() {
   const rpcUrl = process.env.MEECHAINRPCURL || "https://rpc.meechain.live";
-  const provider = new ethers.providers.JsonRpcProvider(rpcUrl);
+  const provider = new ethers.providers.JsonRpcProvider(
+    { url: rpcUrl, timeout: 30000 },
+    { chainId: 13390, name: "meechain" }
+  );
 
   if (!process.env.PRIVATE_KEY) throw new Error("Missing PRIVATE_KEY in .env");
   const wallet = new ethers.Wallet(process.env.PRIVATE_KEY, provider);
