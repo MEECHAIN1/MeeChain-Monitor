@@ -1,9 +1,10 @@
-import pkg from "hardhat";
-const { ethers } = pkg;
+import hre from "hardhat";
 import dotenv from "dotenv";
 dotenv.config();
 
 async function main() {
+  const { ethers } = hre;
+
   const [deployer] = await ethers.getSigners();
   console.log("Deploying with account:", deployer.address);
 
