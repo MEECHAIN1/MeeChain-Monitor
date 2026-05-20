@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MeeChain Dashboard</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="dashboard">
+    <div class="header">
+      <h1>🔗 MeeChain Dashboard</h1>
+      <p class="subtitle">Token Supply Monitor</p>
+    </div>
+
+    <div class="card" id="supplyCard">
+      <div class="card-label">Total Supply</div>
+      <div class="card-value" id="supplyValue">—</div>
+      <div class="card-symbol" id="supplySymbol"></div>
+    </div>
+
+    <button id="checkSupplyBtn" class="btn">
+      🔍 ตรวจสอบ Total Supply
+    </button>
+
+    <div class="badge-flow">
+      <div class="badge" id="badge-bronze">🥉 Bronze</div>
+      <div class="badge" id="badge-silver">🥈 Silver</div>
+      <div class="badge" id="badge-gold">🥇 Gold</div>
+      <div class="badge" id="badge-legend">🏆 Legend</div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

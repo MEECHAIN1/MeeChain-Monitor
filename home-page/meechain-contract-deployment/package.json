@@ -6,7 +6,9 @@
     "compile": "npx hardhat compile",
     "deploy": "node scripts/deploy.js",
     "totalSupply": "node scripts/totalSupply.js",
-    "debugRpc": "node scripts/debugRpc.js"
+    "debugRpc": "node scripts/debugRpc.js",
+    "server": "node server.js",
+    "dashboard": "pm2 start server.js --name meechain-dashboard"
   },
   "dependencies": {
     "@openzeppelin/contracts": "^5.6.1",
