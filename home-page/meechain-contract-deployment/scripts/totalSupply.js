@@ -4,7 +4,10 @@ dotenv.config();
 
 async function main() {
   const rpcUrl = process.env.MEECHAINRPCURL || "https://rpc.meechain.live";
-  const provider = new ethers.providers.JsonRpcProvider(rpcUrl);
+  const provider = new ethers.providers.JsonRpcProvider(
+    { url: rpcUrl, timeout: 30000 },
+    { chainId: 13390, name: "meechain" }
+  );
 
   const contractAddress = process.env.TOKEN_ADDRESS;
   if (!contractAddress) throw new Error("Missing TOKEN_ADDRESS in .env");
