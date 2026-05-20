@@ -1,4 +1,6 @@
 import express from "express";
+import https from "https";
+import http from "http";
 import { ethers } from "ethers";
 import dotenv from "dotenv";
 import path from "path";
@@ -9,6 +11,7 @@ dotenv.config();
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
 const port = process.env.PORT || 3000;
+const httpsPort = process.env.HTTPS_PORT || 3443;
 
 app.use(express.static(path.join(__dirname, "dashboard")));
 
@@ -49,4 +52,27 @@ app.get("/api/totalSupply", async (req, res) => {
   }
 });
 
-app.listen(port, () => console.log(`MeeChain API running on http://localhost:${port}`));
+// ถ้ามี SSL cert ใน environment → เปิด HTTPS ด้วย
+if (process.env.SSL_FULLCHAIN && process.env.SSL_PRIVKEY) {
+  const sslOptions = {
+    cert: process.env.SSL_FULLCHAIN,
+    key: process.env.SSL_PRIVKEY,
+  };
+
+  https.createServer(sslOptions, app).listen(httpsPort, () => {
+    console.log(`MeeChain Dashboard (HTTPS) running on https://rpc.meechain.run.place (port ${httpsPort})`);
+  });
+
+  // HTTP redirect → HTTPS
+  http.createServer((req, res) => {
+    res.writeHead(301, { Location: `https://${req.headers.host}${req.url}` });
+    res.end();
+  }).listen(port, () => {
+    console.log(`HTTP redirect running on port ${port}`);
+  });
+} else {
+  // fallback HTTP only (development)
+  app.listen(port, () => {
+    console.log(`MeeChain Dashboard (HTTP) running on http://localhost:${port}`);
+  });
+}
