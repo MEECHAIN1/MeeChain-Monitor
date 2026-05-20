@@ -10,7 +10,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 async function main() {
   const rpcUrl = process.env.MEECHAINRPCURL || "https://rpc.meechain.live";
-  const provider = new ethers.providers.JsonRpcProvider(
+  const provider = new ethers.providers.StaticJsonRpcProvider(
     { url: rpcUrl, timeout: 30000 },
     { chainId: 13390, name: "meechain" }
   );
