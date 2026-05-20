@@ -9,7 +9,7 @@ dotenv.config();
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 async function main() {
-  const rpcUrl = process.env.MEECHAINRPCURL || "https://rpc.meechain.run.place:5005";
+  const rpcUrl = process.env.MEECHAINRPCURL || "http://63.141.252.124:5005";
   const provider = new ethers.providers.StaticJsonRpcProvider(
     { url: rpcUrl, timeout: 30000 },
     { chainId: 13390, name: "meechain" }
