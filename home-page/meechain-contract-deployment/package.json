@@ -4,19 +4,17 @@
   "type": "module",
   "scripts": {
     "compile": "npx hardhat compile",
-    "deploy": "npx hardhat run scripts/deploy.js --network meechain",
+    "deploy": "node scripts/deploy.js",
     "totalSupply": "node scripts/totalSupply.js",
-    "debugRpc": "node scripts/debugRpc.js",
-    "dashboard": "pm2 start dashboard/app.js --name meechain-dashboard"
+    "debugRpc": "node scripts/debugRpc.js"
   },
   "dependencies": {
-    "@openzeppelin/contracts": "^4.9.6",
+    "@openzeppelin/contracts": "^5.6.1",
     "ethers": "^5.7.2",
     "dotenv": "^16.4.5",
     "express": "^4.18.2"
   },
   "devDependencies": {
-    "hardhat": "2.22.17",
-    "@nomicfoundation/hardhat-ethers": "^3.0.0"
+    "hardhat": "2.22.17"
   }
 }
