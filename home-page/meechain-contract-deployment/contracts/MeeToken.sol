@@ -14,7 +14,7 @@ contract MeeChainToken is ERC20, Ownable {
     // กำหนดจำนวนเหรียญเริ่มต้น (1,000,000 MCB)
     uint256 private constant INITIAL_SUPPLY = 1_000_000 * 10**18;
 
-    constructor() ERC20("MeeChainToken", "MCB") {
+    constructor() ERC20("MeeChainToken", "MCB") Ownable(msg.sender) {
         // ทำการ Mint เหรียญทั้งหมดให้ผู้สร้างคอนแทรคตอนเริ่มต้น
         _mint(msg.sender, INITIAL_SUPPLY);
     }
