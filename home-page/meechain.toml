@@ -1,7 +1,8 @@
 [project]
-name = "MeeChain-Connect"
+name = "MeeChain Network"
 version = "1.0.0"
-description = "แดชบอร์ด Web Application สำหรับ MeeChain Blockchain Platform"
+description = "Web Application สำหรับ MeeChain Blockchain Platform"
 authors = ["MEECHAIN1 pouaun2499@gmail.com"]
 requires-python = ">=3.11"
 dependencies = ["flask", "web3", "python-dotenv"]
+

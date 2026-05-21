@@ -15,6 +15,17 @@ const httpsPort = process.env.HTTPS_PORT || 3443;
 
 app.use(express.static(path.join(__dirname, "dashboard")));
 
+// Health check endpoint (ใช้ใน Docker healthcheck)
+app.get("/api/health", (req, res) => {
+  res.json({
+    status: "ok",
+    uptime: process.uptime(),
+    timestamp: new Date().toISOString(),
+    chain: "meechain",
+    chainId: 13390
+  });
+});
+
 app.get("/api/totalSupply", async (req, res) => {
   try {
     const rpcUrl = process.env.MEECHAINRPCURL || "http://63.141.252.124:5005";
