@@ -63,11 +63,16 @@ app.get("/api/totalSupply", async (req, res) => {
   }
 });
 
+// แปลง \n literal → newline จริง (กรณี env var เก็บแบบ escaped)
+function fixPem(pem) {
+  return pem.replace(/\\n/g, "\n").trim();
+}
+
 // ถ้ามี SSL cert ใน environment → เปิด HTTPS ด้วย
 if (process.env.SSL_FULLCHAIN && process.env.SSL_PRIVKEY) {
   const sslOptions = {
-    cert: process.env.SSL_FULLCHAIN,
-    key: process.env.SSL_PRIVKEY,
+    cert: fixPem(process.env.SSL_FULLCHAIN),
+    key: fixPem(process.env.SSL_PRIVKEY),
   };
 
   https.createServer(sslOptions, app).listen(httpsPort, () => {
