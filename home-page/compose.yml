@@ -2,7 +2,7 @@ services:
   meechain-dashboard:
     container_name: meechain-dashboard
     build:
-      context: .
+      context: ./meechain-contract-deployment
       dockerfile: Dockerfile
     image: meechain-dashboard:latest
     ports:
@@ -11,7 +11,7 @@ services:
       NODE_ENV: production
       PORT: 3000
     env_file:
-      - .env
+      - ./meechain-contract-deployment/.env
     volumes:
       - meechain_logs:/app/logs
     restart: unless-stopped
