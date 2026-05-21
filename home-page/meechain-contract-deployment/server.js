@@ -68,27 +68,23 @@ function fixPem(pem) {
   return pem.replace(/\\n/g, "\n").trim();
 }
 
-// ถ้ามี SSL cert ใน environment → เปิด HTTPS ด้วย
+// เริ่ม HTTP เสมอ (ไม่ว่าจะมี SSL หรือไม่)
+app.listen(port, "0.0.0.0", () => {
+  console.log(`MeeChain Dashboard (HTTP) running on http://0.0.0.0:${port}`);
+});
+
+// ถ้ามี SSL cert ใน environment → เปิด HTTPS เพิ่มเติม
 if (process.env.SSL_FULLCHAIN && process.env.SSL_PRIVKEY) {
-  const sslOptions = {
-    cert: fixPem(process.env.SSL_FULLCHAIN),
-    key: fixPem(process.env.SSL_PRIVKEY),
-  };
-
-  https.createServer(sslOptions, app).listen(httpsPort, () => {
-    console.log(`MeeChain Dashboard (HTTPS) running on https://rpc.meechain.run.place (port ${httpsPort})`);
-  });
-
-  // HTTP redirect → HTTPS
-  http.createServer((req, res) => {
-    res.writeHead(301, { Location: `https://${req.headers.host}${req.url}` });
-    res.end();
-  }).listen(port, () => {
-    console.log(`HTTP redirect running on port ${port}`);
-  });
-} else {
-  // fallback HTTP only (development)
-  app.listen(port, () => {
-    console.log(`MeeChain Dashboard (HTTP) running on http://localhost:${port}`);
-  });
+  try {
+    const sslOptions = {
+      cert: fixPem(process.env.SSL_FULLCHAIN),
+      key: fixPem(process.env.SSL_PRIVKEY),
+    };
+    https.createServer(sslOptions, app).listen(httpsPort, "0.0.0.0", () => {
+      console.log(`MeeChain Dashboard (HTTPS) running on port ${httpsPort}`);
+    });
+  } catch (err) {
+    console.warn(`HTTPS failed (SSL cert error): ${err.message}`);
+    console.warn("Continuing with HTTP only...");
+  }
 }
