@@ -14,11 +14,11 @@ RUN npm install --production
 COPY . .
 
 # expose port ตาม compose.yml
-EXPOSE 3000
+EXPOSE 3001
 
 # ตั้งค่า environment default
 ENV NODE_ENV=production
-ENV PORT=3000
+ENV PORT=3001
 
 # คำสั่งเริ่มต้น
 CMD ["node", "server.js"]

@@ -6,7 +6,7 @@ services:
       dockerfile: Dockerfile
     image: meechain-dashboard:latest
     ports:
-      - "${PORT:-3000}:3000"
+      - "${PORT:-3001}:3001"
     environment:
       NODE_ENV: production
       PORT: 3000
@@ -16,7 +16,7 @@ services:
       - meechain_logs:/app/logs
     restart: unless-stopped
     healthcheck:
-      test: ["CMD-SHELL", "wget -qO- http://localhost:3000/api/health | grep -q '\"status\":\"ok\"'"]
+      test: ["CMD-SHELL", "wget -qO- http://rpc.meechain.run.place:3001/api/health | grep -q '\"status\":\"ok\"'"]
       interval: 30s
       timeout: 10s
       retries: 3

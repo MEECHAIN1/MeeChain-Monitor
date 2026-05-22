@@ -65,15 +65,15 @@ const RPC_CONFIG = {
   chainId:        parseInt(process.env.CHAIN_ID) || 13390,
 };
 
-// ── Contract Addresses ───────────────────────────────────────────
+// ── Contract Addresses ───────────────────────────────────────
 const CONTRACTS = {
-TOKEN_CONTRACT_ADDRESS "0xDc64a140Aa3E981100a9becA4E685f962f0cF6C9"
-NFT_CONTRACT_ADDRESS "0x5FC8d32690cc91D4c39d9d3abcBD16989F875707"
-PORTAL_CONTRACT_ADDRESS  ="0xa513E6E4b8f2a923D98304ec87F64353C4D5C853"
-STAKING_CONTRACT_ADDRESS =
-  "0xa513E6E4b8f2a923D98304ec87F64353C4D5C853"
-DAO_CONTRACT_ADDRESS =
-  "0x0165878A594ca255338adfa4d48449f69242Eb8F"
+TOKEN_CONTRACT_ADDRESS:"0xDc64a140Aa3E981100a9becA4E685f962f0cF6C9",
+NFT_CONTRACT_ADDRESS: "0x5FC8d32690cc91D4c39d9d3abcBD16989F875707",
+PORTAL_CONTRACT_ADDRESS: "0xa513E6E4b8f2a923D98304ec87F64353C4D5C853",
+STAKING_CONTRACT_ADDRESS: 
+"0xa513E6E4b8f2a923D98304ec87F64353C4D5C853",
+DAO_CONTRACT_ADDRESS:
+"0x0165878A594ca255338adfa4d48449f69242Eb8F"
 };
 
 // ── Init Web3 (tries dRPC first, falls back, otherwise mock data) ─
@@ -1012,7 +1012,7 @@ function handleRpcWS(ws) {
 }
 
 // ── Start Server ──────────────────────────────────────────────────
-const PORT = parseInt(process.env.PORT) || 3000;
+const PORT = parseInt(process.env.PORT) || 3001;
 httpServer.listen(PORT, '0.0.0.0', () => {
   console.log(`✅ MeeBot AI Server running on http://0.0.0.0:${PORT}`);
   console.log(`   WebSocket Chat  : ws://0.0.0.0:${PORT}/ws`);

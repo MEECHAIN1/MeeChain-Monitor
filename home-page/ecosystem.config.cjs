@@ -15,11 +15,11 @@ module.exports = {
       merge_logs: true,
       env: {
         NODE_ENV: "production",
-        PORT: process.env.PORT || 3000,
+        PORT: process.env.PORT || 3001,
       },
       env_development: {
         NODE_ENV: "development",
-        PORT: process.env.PORT || 3000,
+        PORT: process.env.PORT || 3001,
       },
     },
   ],
