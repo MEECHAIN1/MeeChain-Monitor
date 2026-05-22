@@ -47,6 +47,64 @@
       <button class="btn-refresh" id="refreshBtn" onclick="fetchAll()">🔄 Refresh</button>
     </div>
 
+    <!-- 🎮 Game Reward System -->
+    <section class="section reward-section">
+      <h2 class="section-title">🎮 Game Reward System</h2>
+
+      <!-- Pool Info -->
+      <div class="pool-grid">
+        <div class="pool-card">
+          <div class="pool-label">Reward Pool</div>
+          <div class="pool-value" id="poolBalance">—</div>
+          <div class="pool-sub">MEE ใน pool</div>
+        </div>
+        <div class="pool-card">
+          <div class="pool-label">Daily Claim</div>
+          <div class="pool-value" id="dailyClaimAmt">—</div>
+          <div class="pool-sub">MEE / วัน</div>
+        </div>
+        <div class="pool-card">
+          <div class="pool-label">Per Coin</div>
+          <div class="pool-value" id="coinRewardAmt">—</div>
+          <div class="pool-sub">MEE / เหรียญ</div>
+        </div>
+        <div class="pool-card">
+          <div class="pool-label">Max/Day</div>
+          <div class="pool-value" id="maxDailyAmt">—</div>
+          <div class="pool-sub">MEE สูงสุด/วัน</div>
+        </div>
+      </div>
+
+      <!-- Player Lookup -->
+      <div class="player-lookup">
+        <div class="lookup-row">
+          <input type="text" id="playerAddr" placeholder="0x... wallet address" class="search-input" />
+          <button class="btn" onclick="lookupPlayer()">ค้นหา</button>
+        </div>
+        <div id="playerResult" class="player-result"></div>
+      </div>
+
+      <!-- Daily Claim (self) -->
+      <div class="claim-box">
+        <div class="claim-info">
+          <div class="claim-title">🎁 รับ MEE รายวัน</div>
+          <div class="claim-sub" id="claimStatus">ใส่ address เพื่อเช็ค cooldown</div>
+        </div>
+        <button class="btn btn-claim" id="claimBtn" onclick="handleClaim()">Claim MEE</button>
+      </div>
+
+      <!-- Reward Rate Table -->
+      <div class="reward-rates">
+        <div class="rate-title">⚡ อัตราแจกรางวัลเกม</div>
+        <div class="rate-grid">
+          <div class="rate-row"><span>🪙 เก็บ 5 เหรียญ</span><span id="rate-coin">— MEE</span></div>
+          <div class="rate-row"><span>🏁 ผ่าน Stage (200pts)</span><span id="rate-stage">— MEE</span></div>
+          <div class="rate-row"><span>💰 เปิด Treasure Chest</span><span id="rate-chest">— MEE</span></div>
+          <div class="rate-row"><span>📊 Score bonus (ต่อ 100pts)</span><span>1 MEE</span></div>
+        </div>
+      </div>
+    </section>
+
     <!-- Recent Blocks -->
     <section class="section">
       <h2 class="section-title">⬛ Recent Blocks</h2>
@@ -70,7 +128,7 @@
 
     <!-- Search -->
     <section class="section">
-      <h2 class="section-title">🔍 ค้นหา</h2>
+      <h2 class="section-title">🔍 ค้นหา Block / Tx / Address</h2>
       <div class="search-row">
         <input type="text" id="searchInput" placeholder="Block number / Tx hash / Address (0x...)" class="search-input" />
         <button class="btn" onclick="handleSearch()">ค้นหา</button>
