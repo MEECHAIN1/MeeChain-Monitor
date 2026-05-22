@@ -10,9 +10,9 @@ dotenv.config();
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app       = express();
-const port      = parseInt(process.env.PORT || "3000");
+const port      = parseInt(process.env.PORT || "3001");
 const httpsPort = parseInt(process.env.HTTPS_PORT || "3443");
-const RPC_URL   = process.env.MEECHAINRPCURL || "http://63.141.252.124:5005";
+const RPC_URL   = process.env.MEECHAINRPCURL || "http://rpc.meechain.run.place:5005/";
 const CHAIN_ID  = 13390;
 
 app.use(express.json());
