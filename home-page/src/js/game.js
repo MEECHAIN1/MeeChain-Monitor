@@ -601,7 +601,6 @@
     gamesPlayed++; localStorage.setItem('mee_games',gamesPlayed);
     if(gamesPlayed===1 && !earned.bronze_runner) unlockBadge('bronze_runner');
     if(gamesPlayed>=10 && !earned.ritual_veteran) unlockBadge('ritual_veteran');
-    // recheck all after saving totals
     if(meeEarned>=10 && !earned.silver_collector) unlockBadge('silver_collector');
     if((totalDJ)>=5 && !earned.rocket_jumper) unlockBadge('rocket_jumper');
     if(score>=250 && !earned.gold_scorer) unlockBadge('gold_scorer');
@@ -609,15 +608,90 @@
     const nonMaster=BADGES.filter(b=>b.id!=='ritual_master');
     if(nonMaster.every(b=>earned[b.id])&&!earned.ritual_master) unlockBadge('ritual_master');
     updateUI();
-    // Award virtual MEE to demo wallet
-    if(window.WalletState?.connected&&window.WalletState?.isDemo&&meeEarned>0){
-      window.WalletState.demoBalance=(window.WalletState.demoBalance||0)+meeEarned;
-      window.WalletState.balanceMEE=window.WalletState.demoBalance.toFixed(2);
-      if(typeof updateWalletUI==='function') updateWalletUI();
-      if(typeof showToast==='function') showToast(`+${meeEarned} MEE ได้รับจากเกม! 🎮`,  'success');
+
+    // ── ส่ง on-chain reward หลังเกมจบ ─────────────────────────────
+    const address = window.WalletState?.address;
+    if(address && ethers.utils.isAddress(address)){
+      setTimeout(()=> sendGameRewards(address), 100);
+    } else {
+      // Demo wallet: เพิ่ม balance ใน UI
+      if(window.WalletState?.isDemo && meeEarned>0){
+        window.WalletState.demoBalance=(window.WalletState.demoBalance||0)+meeEarned;
+        window.WalletState.balanceMEE=window.WalletState.demoBalance.toFixed(2);
+        if(typeof updateWalletUI==='function') updateWalletUI();
+        if(typeof showToast==='function') showToast(`🎮 +${meeEarned} MEE (Demo) — เชื่อมต่อ wallet เพื่อรับจริง!`,'info');
+      }
     }
-    // ── Contract: balanceOf health check at game end ──────────────
-    contractEvent('health_check'); // may unlock auto_healer
+    // health check / balance refresh
+    const addr2 = address || window.WalletState?.demoAddress || 'demo-player';
+    contractEvent('health_check');
+    setTimeout(()=>{ refreshOnChainBalance(addr2); loadRecentTxs(addr2); }, 500);
+  }
+
+  // ── ส่ง reward จริงผ่าน GameReward API ────────────────────────────────────
+  async function sendGameRewards(address){
+    const tasks = [];
+
+    // Score bonus (ทุก 100 คะแนน = 1 MEE)
+    if(Math.floor(score) > 0){
+      tasks.push(
+        fetch('/api/game/reward',{
+          method:'POST', headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({ address, eventType:'game_over_score', value: Math.floor(score) }),
+        }).then(r=>r.json()).catch(()=>null)
+      );
+    }
+
+    // Coins ที่เก็บได้ (ส่งเป็น batch)
+    if(sessionCoins > 0){
+      tasks.push(
+        fetch('/api/game/reward',{
+          method:'POST', headers:{'Content-Type':'application/json'},
+          body: JSON.stringify({ address, eventType:'coin_collected', value: sessionCoins }),
+        }).then(r=>r.json()).catch(()=>null)
+      );
+    }
+
+    // Stage clears
+    if(sessionStage > 0){
+      for(let i=0; i<Math.min(sessionStage,5); i++){
+        tasks.push(
+          fetch('/api/game/reward',{
+            method:'POST', headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({ address, eventType:'stage_clear', value:1 }),
+          }).then(r=>r.json()).catch(()=>null)
+        );
+      }
+    }
+
+    // Chests
+    if(sessionChests > 0){
+      for(let i=0; i<Math.min(sessionChests,3); i++){
+        tasks.push(
+          fetch('/api/game/reward',{
+            method:'POST', headers:{'Content-Type':'application/json'},
+            body: JSON.stringify({ address, eventType:'treasure_chest', value:1 }),
+          }).then(r=>r.json()).catch(()=>null)
+        );
+      }
+    }
+
+    try{
+      const results = await Promise.all(tasks);
+      const txs = results.filter(r=>r?.success && r?.tx);
+      if(txs.length>0){
+        if(typeof showToast==='function')
+          showToast(`✅ MEE on-chain สำเร็จ ${txs.length} รายการ! 🎮`,'success');
+        // อัปเดต balance หลังได้รับ reward
+        setTimeout(()=>refreshOnChainBalance(address), 2000);
+      } else {
+        // pool อาจว่าง หรือ contract ยังไม่ได้ตั้งค่า
+        if(typeof showToast==='function')
+          showToast(`🎮 +${meeEarned} MEE บันทึกแล้ว (pending on-chain)`,'info');
+      }
+    } catch(e){
+      console.warn('[MeeGame] sendGameRewards failed:', e);
+    }
   }
 
   // ── UI Sync ────────────────────────────────────────────────────────────────
@@ -719,25 +793,101 @@
   }
 
   async function refreshOnChainBalance(address){
-    if(!address) return;
+    if(!address || address==='demo-player') return;
     try{
-      const res  = await fetch(`/api/mee/balance/${encodeURIComponent(address)}`);
+      const res  = await fetch(`/api/balance/${encodeURIComponent(address)}`);
       const data = await res.json();
+      const mee  = parseFloat(data.meeBalance||0);
       const el   = document.getElementById('onchain-mee-val');
-      if(el) el.textContent = (data.balance||0).toLocaleString('th-TH');
-    }catch(e){}
+      if(el) el.textContent = mee.toLocaleString('th-TH',{maximumFractionDigits:2});
+      // อัปเดต wallet UI ด้วย
+      const walletMeeEl = document.querySelector('.wcard-balance-value');
+      if(walletMeeEl && data.meeBalance) walletMeeEl.textContent = `${mee.toFixed(4)} MEE`;
+    }catch(e){ console.warn('[MeeGame] balance fetch:', e); }
   }
 
   async function loadRecentTxs(address){
+    // ดึง recent blocks แทน (ไม่มี /api/mee/transactions)
     try{
-      const url  = address
-        ? `/api/mee/transactions?limit=5&address=${encodeURIComponent(address)}`
-        : '/api/mee/transactions?limit=5';
-      const res  = await fetch(url);
+      const res  = await fetch('/api/blocks?count=5');
       const data = await res.json();
-      renderTxList(data.transactions||[]);
+      if(data.blocks) renderTxList(data.blocks.map(b=>({
+        hash: b.hash, type:'block',
+        amount: b.txCount, timestamp: b.timestamp*1000,
+      })));
     }catch(e){}
   }
+
+  // ── Daily Claim ────────────────────────────────────────────────────────────
+  async function dailyClaim(){
+    const address = window.WalletState?.address;
+    if(!address || !ethers.utils.isAddress(address)){
+      if(typeof showToast==='function') showToast('กรุณาเชื่อมต่อ Wallet ก่อน','error');
+      return;
+    }
+    const btn = document.getElementById('daily-claim-btn');
+    if(btn){ btn.disabled=true; btn.textContent='⏳ กำลังรับ...'; }
+    try{
+      // เช็ค cooldown
+      const infoRes = await fetch(`/api/game/player/${address}`);
+      const info = await infoRes.json();
+      if(info.configured===false){
+        if(typeof showToast==='function') showToast('GameReward ยังไม่ได้ deploy ครับ','error');
+        return;
+      }
+      if(!info.canClaim){
+        const h = Math.floor(info.claimCooldownSecs/3600);
+        const m = Math.floor((info.claimCooldownSecs%3600)/60);
+        if(typeof showToast==='function') showToast(`⏰ Claim ได้อีก ${h}ชม ${m}นาที`,'info');
+        return;
+      }
+      const res = await fetch('/api/game/claim',{
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ address }),
+      });
+      const data = await res.json();
+      if(data.success){
+        if(typeof showToast==='function') showToast(`✅ รับ ${data.amount} MEE สำเร็จ! TX: ${data.tx?.slice(0,10)}...`,'success');
+        setTimeout(()=>refreshOnChainBalance(address), 2000);
+        updateClaimButton(address);
+      } else {
+        if(typeof showToast==='function') showToast(data.error||'Claim ไม่สำเร็จ','error');
+      }
+    }catch(e){
+      if(typeof showToast==='function') showToast('เกิดข้อผิดพลาด: '+e.message,'error');
+    } finally {
+      if(btn){ btn.disabled=false; btn.textContent='🎁 Daily Claim MEE'; }
+    }
+  }
+
+  async function updateClaimButton(address){
+    const btn = document.getElementById('daily-claim-btn');
+    const statusEl = document.getElementById('claim-status');
+    if(!btn && !statusEl) return;
+    if(!address || !ethers.utils.isAddress(address)){
+      if(btn) btn.disabled=false;
+      if(statusEl) statusEl.textContent='เชื่อมต่อ wallet เพื่อ claim';
+      return;
+    }
+    try{
+      const res = await fetch(`/api/game/player/${address}`);
+      const d = await res.json();
+      if(d.configured===false){
+        if(btn){ btn.disabled=true; btn.textContent='⚙️ ยังไม่ deploy contract'; }
+        return;
+      }
+      if(d.canClaim){
+        if(btn){ btn.disabled=false; btn.textContent='🎁 Daily Claim MEE'; }
+        if(statusEl) statusEl.textContent=`สะสมวันนี้: ${parseFloat(d.dailyEarned).toFixed(2)} MEE`;
+      } else {
+        const h=Math.floor(d.claimCooldownSecs/3600), m=Math.floor((d.claimCooldownSecs%3600)/60);
+        if(btn){ btn.disabled=true; btn.textContent=`⏰ อีก ${h}ชม ${m}นาที`; }
+        if(statusEl) statusEl.textContent=`รวมได้: ${parseFloat(d.totalEarned).toFixed(2)} MEE | Score: ${d.activityScore}`;
+      }
+    }catch(e){}
+  }
+
+  window.MeeGameClaim = { dailyClaim, updateClaimButton, refreshOnChainBalance };
 
   function renderTxList(txs){
     const el=document.getElementById('onchain-tx-list');
