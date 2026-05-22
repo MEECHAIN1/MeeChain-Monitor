@@ -1,8 +1,0 @@
-[project]
-name = "MeeChain Network"
-version = "1.0.0"
-description = "Web Application สำหรับ MeeChain Blockchain Platform"
-authors = ["MEECHAIN1 pouaun2499@gmail.com"]
-requires-python = ">=3.11"
-dependencies = ["flask", "web3", "python-dotenv"]
-
