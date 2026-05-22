@@ -7,30 +7,83 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <div class="dashboard">
-    <div class="header">
-      <h1>🔗 MeeChain Dashboard</h1>
-      <p class="subtitle">Token Supply Monitor</p>
+  <div class="app">
+
+    <header class="header">
+      <div class="header-brand">
+        <span class="logo">⛓</span>
+        <div>
+          <h1>MeeChain</h1>
+          <p class="chain-id">ChainID: 13390</p>
+        </div>
+      </div>
+      <div class="status-dot" id="statusDot" title="Network Status"></div>
+    </header>
+
+    <!-- Network Stats -->
+    <section class="stat-grid">
+      <div class="stat-card">
+        <div class="stat-label">Block ล่าสุด</div>
+        <div class="stat-value" id="blockNumber">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Peers</div>
+        <div class="stat-value" id="peerCount">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Gas Price</div>
+        <div class="stat-value" id="gasPrice">— <span class="unit">Gwei</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Token Supply</div>
+        <div class="stat-value" id="tokenSupply">—</div>
+        <div class="stat-sub" id="tokenSymbol"></div>
+      </div>
+    </section>
+
+    <!-- Refresh bar -->
+    <div class="refresh-bar">
+      <span id="lastUpdate">—</span>
+      <button class="btn-refresh" id="refreshBtn" onclick="fetchAll()">🔄 Refresh</button>
     </div>
 
-    <div class="card" id="supplyCard">
-      <div class="card-label">Total Supply</div>
-      <div class="card-value" id="supplyValue">—</div>
-      <div class="card-symbol" id="supplySymbol"></div>
-    </div>
+    <!-- Recent Blocks -->
+    <section class="section">
+      <h2 class="section-title">⬛ Recent Blocks</h2>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Block</th>
+              <th>Txs</th>
+              <th>Gas Used</th>
+              <th>Miner</th>
+              <th>Time</th>
+            </tr>
+          </thead>
+          <tbody id="blocksBody">
+            <tr><td colspan="5" class="loading-row">⏳ กำลังโหลด...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
 
-    <button id="checkSupplyBtn" class="btn">
-      🔍 ตรวจสอบ Total Supply
-    </button>
+    <!-- Search -->
+    <section class="section">
+      <h2 class="section-title">🔍 ค้นหา</h2>
+      <div class="search-row">
+        <input type="text" id="searchInput" placeholder="Block number / Tx hash / Address (0x...)" class="search-input" />
+        <button class="btn" onclick="handleSearch()">ค้นหา</button>
+      </div>
+      <div id="searchResult" class="search-result"></div>
+    </section>
 
-    <div class="badge-flow">
-      <div class="badge" id="badge-bronze">🥉 Bronze</div>
-      <div class="badge" id="badge-silver">🥈 Silver</div>
-      <div class="badge" id="badge-gold">🥇 Gold</div>
-      <div class="badge" id="badge-legend">🏆 Legend</div>
-    </div>
+    <footer class="footer">
+      RPC: <span id="rpcUrl">—</span>
+    </footer>
   </div>
 
+  <div id="toastContainer" class="toast-container"></div>
   <script src="app.js"></script>
 </body>
 </html>
