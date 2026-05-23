@@ -8,7 +8,7 @@ dotenv.config();
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
-const RPC_URL  = process.env.MEECHAINRPCURL || "http://63.141.252.124:5005";
+const RPC_URL  = process.env.MEECHAINRPCURL || "http://rpc.meechain.run.place:5005";
 const PK       = process.env.PRIVATE_KEY;
 const TOKEN    = process.env.TOKEN_ADDRESS;
 
