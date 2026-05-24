@@ -10,7 +10,7 @@ dotenv.config();
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app       = express();
-const port      = parseInt(process.env.PORT || "3001");
+const port      = parseInt(process.env.PORT || "5000");
 const httpsPort = parseInt(process.env.HTTPS_PORT || "3443");
 const RPC_URL   = process.env.MEECHAINRPCURL || "http://rpc.meechain.run.place:5005/";
 const CHAIN_ID  = 13390;
@@ -399,7 +399,10 @@ app.listen(port, "0.0.0.0", () => {
 
 if (process.env.SSL_FULLCHAIN && process.env.SSL_PRIVKEY) {
   try {
-    https.createServer({ cert: fixPem(process.env.SSL_FULLCHAIN), key: fixPem(process.env.SSL_PRIVKEY) }, app)
+    https.createServer({
+      cert: readFileSync("/home/runner/workspace/certs/fullchain.pem"),
+      key: readFileSync("/home/runner/workspace/certs/privkey.pem")
+    }, app)
       .listen(httpsPort, "0.0.0.0", () => console.log(`✅ HTTPS → port ${httpsPort}`));
   } catch (err) {
     console.warn(`⚠ HTTPS failed: ${err.message}`);
