@@ -391,6 +391,8 @@ function fixPem(pem) { return pem.replace(/\\n/g, "\n").trim(); }
 
 app.listen(port, "0.0.0.0", () => {
   console.log(`✅ MeeChain Dashboard (HTTP) → http://0.0.0.0:${port}`);
+  console.log(`   WebSocket Chat  : ws://0.0.0.0:${port}/ws`);
+  console.log(`   WebSocket RPC   : ws://0.0.0.0:${port}/ws/rpc`);
   console.log(`   GameReward: ${process.env.GAME_REWARD_ADDRESS || "⚠ ยังไม่ตั้งค่า"}`);
   console.log(`   MeeToken:   ${process.env.TOKEN_ADDRESS || "⚠ ยังไม่ตั้งค่า"}`);
 });
